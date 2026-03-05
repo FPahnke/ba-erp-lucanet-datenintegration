@@ -49,7 +49,7 @@ def main():
     global PROTOKOLL_PFAD
 
     parser = argparse.ArgumentParser(
-        description="PoC: kVASy SuSa-Daten anreichern fuer LucaNet-Import"
+        description="PoC: kVASy SuSa-Daten anreichern für LucaNet-Import"
     )
     parser.add_argument("--input",          required=True,
                         help="SuSa-Export aus kVASy (CSV)")
@@ -90,30 +90,30 @@ def main():
 
 
     
-    # Schritt 2: Pflichtfelder pruefen
-    log("\n[2/5] Pflichtfelder pruefen...")
+    # Schritt 2: Pflichtfelder prüfen
+    log("\n[2/5] Pflichtfelder prüfen...")
 
-    # Spaltennamen normalisieren (fuehrendes/nachfolgendes Leerzeichen entfernen)
+    # Spaltennamen normalisieren (führendes/nachfolgendes Leerzeichen entfernen)
     df.columns = df.columns.str.strip()
 
-    # Ich schaue nach den kVASy-typischen Spaltennamen aus der SuSa-Auswertung
-    moegliche_konto_spalten  = ["Fibu-Konto Kontonummer", "Konto", "Kontonummer"]
-    moegliche_betrag_spalten = ["Endsaldo", "Betrag", "Saldo", "Sollbuchungen"]
+    # Ich schaü nach den kVASy-typischen Spaltennamen aus der SuSa-Auswertung
+    mögliche_konto_spalten  = ["Fibu-Konto Kontonummer", "Konto", "Kontonummer"]
+    mögliche_betrag_spalten = ["Endsaldo", "Betrag", "Saldo", "Sollbuchungen"]
 
-    konto_spalte  = next((s for s in moegliche_konto_spalten  if s in df.columns), None)
-    betrag_spalte = next((s for s in moegliche_betrag_spalten if s in df.columns), None)
+    konto_spalte  = next((s for s in mögliche_konto_spalten  if s in df.columns), None)
+    betrag_spalte = next((s for s in mögliche_betrag_spalten if s in df.columns), None)
 
     if not konto_spalte:
-        log(f"     ABBRUCH: Keine Kontospalte gefunden. Erwartet: {moegliche_konto_spalten}")
+        log(f"     ABBRUCH: Keine Kontospalte gefunden. Erwartet: {mögliche_konto_spalten}")
         log(f"     Vorhandene Spalten: {list(df.columns)}")
         sys.exit(1)
 
     if not betrag_spalte:
-        log(f"     Warnung: Keine Betragsspalte gefunden. Summenabgleich nicht moeglich.")
+        log(f"     Warnung: Keine Betragsspalte gefunden. Summenabgleich nicht möglich.")
 
     log(f"     Kontospalte  : '{konto_spalte}'")
     log(f"     Betragsspalte: '{betrag_spalte or 'nicht gefunden'}'")
-    log("     Pflichtfeld-Pruefung OK")
+    log("     Pflichtfeld-Prüfung OK")
 
 
     
@@ -126,20 +126,20 @@ def main():
     # Betrag verarbeiten falls vorhanden
     summe_input = None
     if betrag_spalte:
-        betraege = []
+        beträge = []
         fehler = 0
         for i, wert in enumerate(df[betrag_spalte]):
             b = parse_betrag(wert)
             if b is None and str(wert).strip() not in ["", "nan"]:
                 fehler += 1
-                betraege.append(0.0)
+                beträge.append(0.0)
             else:
-                betraege.append(b if b is not None else 0.0)
+                beträge.append(b if b is not None else 0.0)
 
-        df[betrag_spalte] = betraege
-        summe_input = round(sum(betraege), 2)
+        df[betrag_spalte] = beträge
+        summe_input = round(sum(beträge), 2)
         if fehler > 0:
-            log(f"     Warnung: {fehler} Betraege konnten nicht geparst werden")
+            log(f"     Warnung: {fehler} Beträge konnten nicht geparst werden")
         log(f"     Summe Endsaldo: {summe_input:,.2f}")
 
     # Periodencheck falls Periode-Spalte vorhanden
@@ -165,35 +165,35 @@ def main():
 
     df_mapping["Konto"] = df_mapping["Konto"].astype(str).str.strip()
 
-    # Mapping als Dictionary fuer schnelle Suche
+    # Mapping als Dictionary für schnelle Suche
     partner_dict = dict(zip(df_mapping["Konto"], df_mapping["Partner"]))
 
     # Nur IC-Konten bekommen einen Partner (130xxx / 350xxx)
     # Alle anderen Konten bekommen eine leere Partner-Spalte
     def partner_zuordnen(konto):
         konto_str = str(konto).strip()
-        # Nur IC-Kontenkreise beruecksichtigen
+        # Nur IC-Kontenkreise berücksichtigen
         if konto_str.startswith("130") or konto_str.startswith("350"):
-            return partner_dict.get(konto_str, "UNGEKLAERT")
-        return ""  # kein IC-Konto -> kein Partner noetig
+            return partner_dict.get(konto_str, "UNGEKLäRT")
+        return ""  # kein IC-Konto -> kein Partner nötig
 
     df["Partner"] = df[konto_spalte].apply(partner_zuordnen)
 
     # Auswertung
     ic_zeilen       = df[df["Partner"] != ""]
-    zugeordnet      = df[(df["Partner"] != "") & (df["Partner"] != "UNGEKLAERT")]
-    ungeklaert      = df[df["Partner"] == "UNGEKLAERT"]
+    zugeordnet      = df[(df["Partner"] != "") & (df["Partner"] != "UNGEKLäRT")]
+    ungeklärt      = df[df["Partner"] == "UNGEKLäRT"]
 
     abdeckung = (len(zugeordnet) / len(ic_zeilen) * 100) if len(ic_zeilen) > 0 else 100
 
     log(f"     IC-Konten gefunden     : {len(ic_zeilen)}")
     log(f"     Partner zugeordnet     : {len(zugeordnet)}")
-    log(f"     Ungeklaert (neu)       : {len(ungeklaert)}")
-    log(f"     Nicht-IC Konten        : {len(df) - len(ic_zeilen)} (kein Partner noetig)")
+    log(f"     Ungeklärt (neu)       : {len(ungeklärt)}")
+    log(f"     Nicht-IC Konten        : {len(df) - len(ic_zeilen)} (kein Partner nötig)")
     log(f"     IC-Abdeckung           : {abdeckung:.1f}%")
 
-    if len(ungeklaert) > 0:
-        log(f"     Warnung: {len(ungeklaert)} IC-Konten nicht im Mapping - bitte pruefen!")
+    if len(ungeklärt) > 0:
+        log(f"     Warnung: {len(ungeklärt)} IC-Konten nicht im Mapping - bitte prüfen!")
 
 
 
@@ -209,30 +209,30 @@ def main():
         log(f"     Summe Output : {summe_output:,.2f}")
         log(f"     Differenz    : {differenz:,.2f}")
         if abs(differenz) <= 0.01:
-            log("     Summenabgleich OK - keine Betraege verloren")
+            log("     Summenabgleich OK - keine Beträge verloren")
         else:
             log("     WARNUNG: Summenabgleich fehlgeschlagen!")
     else:
-        log("     Summenabgleich uebersprungen (keine Betragsspalte)")
+        log("     Summenabgleich übersprungen (keine Betragsspalte)")
 
     # Exportdateien
     zeitstempel2 = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     import_datei  = os.path.join(args.outdir, f"lucanet_import_{args.period}_{zeitstempel2}.csv")
-    klaer_datei   = os.path.join(args.outdir, f"ungeklaert_{args.period}_{zeitstempel2}.csv")
+    klär_datei   = os.path.join(args.outdir, f"ungeklärt_{args.period}_{zeitstempel2}.csv")
 
     df.to_csv(import_datei, sep=";", index=False, decimal=",", encoding="utf-8-sig")
 
-    if len(ungeklaert) > 0:
-        ungeklaert.to_csv(klaer_datei, sep=";", index=False, decimal=",", encoding="utf-8-sig")
-        log(f"     Klaerliste gespeichert  : {klaer_datei}")
+    if len(ungeklärt) > 0:
+        ungeklärt.to_csv(klär_datei, sep=";", index=False, decimal=",", encoding="utf-8-sig")
+        log(f"     Klärliste gespeichert  : {klär_datei}")
 
     log(f"     Importdatei gespeichert : {import_datei}")
     log(f"     Protokoll gespeichert   : {PROTOKOLL_PFAD}")
 
     log("\n" + "=" * 60)
-    hat_probleme = len(ungeklaert) > 0 or abdeckung < 90.0
+    hat_probleme = len(ungeklärt) > 0 or abdeckung < 90.0
     if hat_probleme:
-        log("  ERGEBNIS: Abgeschlossen mit Warnungen - bitte Protokoll pruefen")
+        log("  ERGEBNIS: Abgeschlossen mit Warnungen - bitte Protokoll prüfen")
     else:
         log("  ERGEBNIS: Erfolgreich abgeschlossen")
     log("=" * 60 + "\n")
