@@ -1,0 +1,31 @@
+﻿Konto;Kontobezeichnung;Partner
+130000;Forderungen gg.SWS (SK);SWS
+130001;Forderungen gg.SWS 130001;SWS
+130005;Forderungen gg.SWS (BS);SWS
+130011;Forderungen gg.SWSE;SWSE
+130012;Cash-Pool (fiktiv) SWSE;SWSE
+130015;Forderungen gg.SWSE (BS);SWSE
+130020;Forderungen gg.SWS Natur (SK);SNAT
+130032;Cash-Pool (fiktiv) REWA;REWA
+130040;Forderungen gg.SWSN (SK);SWSN
+130041;Forderungen gg.SWSN;SWSN
+130042;Cash-Pool SWSN;SWSN
+130045;Forderungen gg.SWSN (BS);SWSN
+130060;Forderungen gg.NVS (SK);NVS
+130072;Cash-Pool (fiktiv) SHL;SHL
+130075;Forderungen gg.SHL (BS);SHL
+130090;Forderungen gg.SWS Telnet (SK);TEL
+130091;Forderungen gg.SWS Telnet;TEL
+130092;Cash-Pool (fiktiv) TEL;TEL
+350000;Verbindlichkeiten gg.SWS (SK);SWS
+350011;Verbindlichkeiten gg.SWSE;SWSE
+350013;Verbindlichkeit gg.SWSE Kredit;SWSE
+350021;Verbindlichkeiten gg.SWS Natur;SNAT
+350022;Verbindl. gg.Natur a.Cash-Pool;SNAT
+350031;Verbindlichkeiten gg.REWA;REWA
+350032;Verbindl. gg.REWA a.Cash-Pool;REWA
+350040;Verbindlichkeiten gg.SWSN (SK);SWSN
+350060;Verbindlichkeiten gg.NVS (SK);NVS
+350081;Verbindl.gg.Entsorg.GmbH;SEG
+350090;Verbindl. gg.SWS Telnet (SK);TEL
+350092;Verbindl. gg.TEL aus Cash-Pool;TEL
